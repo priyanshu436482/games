@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Play classic arcade games like Snake, Pong, Breakout, Tetris, Dino Runner, and Space Invaders directly in your browser. Beautiful design, mobile-friendly touch controls." />
+  <title>Arcade Games</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f172a; color: #f8fafc; font-family: 'Courier New', monospace; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 3rem 1rem; }
+    h1 { font-size: 3rem; margin-bottom: 0.5rem; background: linear-gradient(135deg, #06b6d4, #f43f5e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; transition: font-size 0.3s; }
+    .subtitle { color: #94a3b8; margin-bottom: 3rem; font-size: 1.1rem; text-align: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; width: 100%; max-width: 900px; }
+    .card { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 1.5rem; padding: 2rem; text-decoration: none; color: #f8fafc; text-align: center; backdrop-filter: blur(12px); transition: all 0.25s; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5); -webkit-tap-highlight-color: transparent; }
+    .card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,0.25); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.6); }
+    .card:active { transform: translateY(-2px) scale(0.98); }
+    .card .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .card h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .card p { font-size: 0.9rem; color: #94a3b8; line-height: 1.4; }
+    
+    @media (max-width: 640px) {
+      body { padding: 2rem 1rem; }
+      h1 { font-size: 2.2rem; }
+      .subtitle { margin-bottom: 2rem; font-size: 0.95rem; }
+      .grid { gap: 1rem; }
+      .card { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Arcade Games</h1>
+  <p class="subtitle">Pick a game to play</p>
+  <div class="grid">
+    <a class="card" href="snake.html"><div class="icon">🐍</div><h2>Snake</h2><p>Eat food, grow longer, don't crash into yourself</p></a>
+    <a class="card" href="pong.html"><div class="icon">🏓</div><h2>Pong</h2><p>Classic paddle vs AI — first to 5 wins</p></a>
+    <a class="card" href="breakout.html"><div class="icon">🧱</div><h2>Breakout</h2><p>Break all the bricks with your paddle and ball</p></a>
+    <a class="card" href="tetris.html"><div class="icon">🔷</div><h2>Tetris</h2><p>Stack falling tetrominoes and clear lines</p></a>
+    <a class="card" href="dino.html"><div class="icon">🦕</div><h2>Dino Runner</h2><p>Jump over cacti — endless runner</p></a>
+    <a class="card" href="invaders.html"><div class="icon">👾</div><h2>Space Invaders</h2><p>Shoot aliens before they reach you</p></a>
+  </div>
+</body>
+</html> 

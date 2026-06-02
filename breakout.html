@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breakout</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f172a; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Courier New', monospace; flex-direction: column; gap: 1rem; padding: 1rem; }
+    canvas { max-width: 100%; height: auto; aspect-ratio: 6/5; border: 2px solid #06b6d4; border-radius: 8px; box-shadow: 0 0 30px rgba(6,182,212,0.2); display: block; }
+    .info { color: #f8fafc; font-size: 1.2rem; display: flex; gap: 3rem; }
+    .info span { color: #06b6d4; font-weight: bold; }
+    .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(15,23,42,0.85); color: white; border-radius: 8px; pointer-events: none; }
+    .overlay > * { pointer-events: auto; }
+    .overlay h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .overlay p { color: #94a3b8; margin-bottom: 1rem; text-align: center; padding: 0 10px; }
+    .overlay button { padding: 10px 30px; font-size: 1rem; font-family: inherit; background: #06b6d4; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    .overlay button:hover { transform: scale(1.05); }
+    .wrapper { position: relative; display: inline-block; width: 100%; max-width: 480px; }
+  </style>
+</head>
+<body>
+  <div class="info"><div>Score: <span id="score">0</span></div><div>Lives: <span id="lives">3</span></div></div>
+  <div class="wrapper">
+    <canvas id="game" width="480" height="400"></canvas>
+    <div class="overlay" id="overlay"><h2 id="status-title">Breakout</h2><p id="status-msg">Move mouse to start</p><button id="restart-btn">Play</button></div>
+  </div>
+  <script>
+    const c=document.getElementById('game'),ctx=c.getContext('2d');
+    const se=document.getElementById('score'),le=document.getElementById('lives');
+    const ov=document.getElementById('overlay'),st=document.getElementById('status-title'),sm=document.getElementById('status-msg'),rb=document.getElementById('restart-btn');
+    const W=480,H=400,PW=80,PH=12,BR=6,BW=50,BH=18,BG=4,BT=40,BC=9,BRR=6;
+    let pad,ball,bricks,score,lives,run,loop;
+    const COLS=['#f43f5e','#f97316','#eab308','#22c55e','#06b6d4','#8b5cf6'];
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    const startMsg = isTouch ? 'Touch & drag to start' : 'Move mouse to start';
+    function init(){pad={x:W/2-PW/2,y:H-30,w:PW,h:PH};ball={x:W/2,y:H-45,r:BR,vx:0,vy:0};bricks=[];for(let r=0;r<BRR;r++)for(let c=0;c<BC;c++)bricks.push({x:c*(BW+BG)+BG/2+10,y:BT+r*(BH+BG),w:BW,h:BH,alive:true,color:COLS[r%COLS.length]});score=0;lives=3;se.textContent=0;le.textContent=3;run=false;ov.style.display='flex';st.textContent='Breakout';sm.textContent=startMsg;rb.textContent='Play';if(loop)cancelAnimationFrame(loop);}
+    function launch(){ball.vx=4*(Math.random()>0.5?1:-1);ball.vy=-4.5;}
+    function update(){if(!run)return;ball.x+=ball.vx;ball.y+=ball.vy;if(ball.x-ball.r<0||ball.x+ball.r>W)ball.vx*=-1;if(ball.y-ball.r<0)ball.vy*=-1;if(ball.y+ball.r>H){lives--;le.textContent=lives;if(lives<=0){end('Game Over');return;}ball.x=pad.x+pad.w/2;ball.y=H-45;ball.vx=0;ball.vy=0;run=false;ov.style.display='flex';st.textContent='Ball Lost';sm.textContent='Lives: '+lives;rb.textContent='Continue';return;}if(ball.vy>0&&ball.y+ball.r>pad.y&&ball.y+ball.r<pad.y+pad.h+5&&ball.x>pad.x&&ball.x<pad.x+pad.w){const rx=(ball.x-pad.x)/pad.w-0.5;ball.vy=-Math.abs(ball.vy);ball.vx=rx*6;ball.y=pad.y-ball.r;}for(const b of bricks){if(!b.alive)continue;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){b.alive=false;score+=10;se.textContent=score;const ox=Math.min(ball.x+ball.r-b.x,b.x+b.w-ball.x+ball.r);const oy=Math.min(ball.y+ball.r-b.y,b.y+b.h-ball.y+ball.r);if(ox<oy)ball.vx*=-1;else ball.vy*=-1;if(bricks.every(b=>!b.alive)){end('You Win!');return;}break;}}}
+    function end(m){run=false;cancelAnimationFrame(loop);ov.style.display='flex';st.textContent=m;sm.textContent='Score: '+score;rb.textContent='Play Again';}
+    function draw(){ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,H);for(const b of bricks){if(!b.alive)continue;ctx.fillStyle=b.color;ctx.shadowColor=b.color;ctx.shadowBlur=6;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,3);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,0.15)';ctx.fillRect(b.x+3,b.y+3,b.w-6,4);}ctx.fillStyle='#06b6d4';ctx.shadowColor='#06b6d4';ctx.shadowBlur=10;ctx.beginPath();ctx.roundRect(pad.x,pad.y,pad.w,pad.h,6);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#eab308';ctx.shadowColor='#eab308';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+    function loopFn(){update();draw();loop=requestAnimationFrame(loopFn);}
+    
+    // Mouse Controls
+    c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)*(W/r.width);pad.x=Math.max(0,Math.min(W-pad.w,x-pad.w/2));if(!run&&ball.vx===0&&ball.vy===0)ball.x=pad.x+pad.w/2;});
+    
+    // Touch Controls
+    function handleTouch(e) {
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      const x = (e.touches[0].clientX - r.left) * (W / r.width);
+      pad.x = Math.max(0, Math.min(W - pad.w, x - pad.w / 2));
+      if (!run && ball.vx === 0 && ball.vy === 0) ball.x = pad.x + pad.w / 2;
+      if (!run && e.type === 'touchstart') {
+        startTouchGame();
+      }
+    }
+    function startTouchGame(){
+      ov.style.display='none';
+      run=true;
+      if(ball.vx===0&&ball.vy===0)launch();
+      loopFn();
+    }
+    c.addEventListener('touchstart', handleTouch, { passive: false });
+    c.addEventListener('touchmove', handleTouch, { passive: false });
+    
+    c.addEventListener('click',()=>{if(!run){ov.style.display='none';run=true;if(ball.vx===0&&ball.vy===0)launch();loopFn();}});
+    rb.addEventListener('click',()=>{if(lives>0&&ball.vx===0&&ball.vy===0){ov.style.display='none';run=true;launch();loopFn();}else{init();draw();}});
+    init();draw();
+  </script>
+</body>
+</html>

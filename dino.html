@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino Runner</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f172a; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Courier New', monospace; flex-direction: column; gap: 1rem; padding: 1rem; }
+    canvas { max-width: 100%; height: auto; aspect-ratio: 2/1; border: 2px solid #22c55e; border-radius: 8px; box-shadow: 0 0 30px rgba(34,197,94,0.2); display: block; }
+    .info { color: #f8fafc; font-size: 1.2rem; display: flex; gap: 3rem; }
+    .info span { color: #22c55e; font-weight: bold; }
+    .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(15,23,42,0.85); color: white; border-radius: 8px; pointer-events: none; }
+    .overlay > * { pointer-events: auto; }
+    .overlay h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .overlay p { color: #94a3b8; margin-bottom: 1rem; text-align: center; padding: 0 10px; }
+    .overlay button { padding: 10px 30px; font-size: 1rem; font-family: inherit; background: #22c55e; color: #0f172a; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
+    .overlay button:hover { transform: scale(1.05); }
+    .wrapper { position: relative; display: inline-block; width: 100%; max-width: 600px; }
+  </style>
+</head>
+<body>
+  <div class="info"><div>Score: <span id="score">0</span></div><div>Best: <span id="best">0</span></div></div>
+  <div class="wrapper">
+    <canvas id="game" width="600" height="300"></canvas>
+    <div class="overlay" id="overlay"><h2 id="status-title">Dino Runner</h2><p id="status-msg">Press SPACE to start</p><button id="restart-btn">Play</button></div>
+  </div>
+  <script>
+    const c=document.getElementById('game'),ctx=c.getContext('2d');
+    const se=document.getElementById('score'),be=document.getElementById('best');
+    const ov=document.getElementById('overlay'),st=document.getElementById('status-title'),sm=document.getElementById('status-msg'),rb=document.getElementById('restart-btn');
+    const W=600,H=300,GY=250,DW=30,DH=40,CW=18,CH=35,PW=30,PH=20;
+    let dino,obs,score,best,run,loop,frame,speed,gx;
+    best=parseInt(localStorage.getItem('dinoBest'))||0;be.textContent=best;
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    const startMsg = isTouch ? 'Tap screen to start' : 'Press SPACE to start';
+    function init(){dino={x:60,y:GY-DH,w:DW,h:DH,vy:0,grounded:true,ducking:false};obs=[];score=0;frame=0;speed=6;gx=0;run=false;se.textContent=0;ov.style.display='flex';st.textContent='Dino Runner';sm.textContent=startMsg;rb.textContent='Play';if(loop)cancelAnimationFrame(loop);}
+    function jump(){if(dino.grounded){dino.vy=-12;dino.grounded=false;}}
+    function spawn(){const r=Math.random();if(r<0.2&&frame>300)obs.push({type:'ptero',x:W,y:GY-60,w:PW,h:PH});else obs.push({type:'cactus',x:W,y:GY-CH,w:CW,h:CH});}
+    function update(){if(!run)return;frame++;score++;se.textContent=score;speed=6+Math.floor(score/100);gx=(gx-speed)%20;if(!dino.grounded){dino.vy+=0.6;dino.y+=dino.vy;if(dino.y>=GY-dino.h){dino.y=GY-dino.h;dino.grounded=true;dino.vy=0;}}if(frame%Math.max(40,70-Math.floor(score/50))===0)spawn();for(let i=obs.length-1;i>=0;i--){obs[i].x-=speed;if(obs[i].x+obs[i].w<0){obs.splice(i,1);continue;}}const d={x:dino.x+2,y:dino.y+2,w:dino.w-8,h:dino.h-8};for(const o of obs){const r={x:o.x+2,y:o.y+2,w:o.w-4,h:o.h-4};if(d.x<r.x+r.w&&d.x+d.w>r.x&&d.y<r.y+r.h&&d.y+d.h>r.y){end();return;}}}
+    function end(){run=false;cancelAnimationFrame(loop);ov.style.display='flex';st.textContent='Game Over';sm.textContent='Score: '+score;rb.textContent='Play Again';if(score>best){best=score;localStorage.setItem('dinoBest',best);be.textContent=best;}}
+    function draw(){ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,H);ctx.fillStyle='#22c55e';ctx.fillRect(0,GY,W,3);ctx.fillStyle='rgba(34,197,94,0.3)';for(let x=gx;x<W;x+=20){ctx.fillRect(x+3,GY+5,10,2);ctx.fillRect(x+15,GY+9,6,2);}for(const o of obs){if(o.type==='cactus'){ctx.fillStyle='#22c55e';ctx.shadowColor='#22c55e';ctx.shadowBlur=4;ctx.beginPath();ctx.roundRect(o.x,o.y,o.w,o.h,4);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#16a34a';ctx.beginPath();ctx.roundRect(o.x+2,o.y+4,o.w-4,5,2);ctx.fill();}else{ctx.fillStyle='#f43f5e';ctx.shadowColor='#f43f5e';ctx.shadowBlur=4;ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#e11d48';ctx.beginPath();ctx.moveTo(o.x+5,o.y+5);ctx.lineTo(o.x+o.w-5,o.y+o.h/2);ctx.lineTo(o.x+5,o.y+o.h-5);ctx.fill();}}ctx.fillStyle='#22c55e';ctx.shadowColor='#22c55e';ctx.shadowBlur=8;ctx.beginPath();ctx.roundRect(dino.x,dino.y,dino.w,dino.h,4);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='white';ctx.beginPath();ctx.arc(dino.x+dino.w-8,dino.y+10,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(dino.x+dino.w-7,dino.y+10,2.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#16a34a';ctx.fillRect(dino.x+dino.w-4,dino.y+15,4,2);const lo=Math.sin(frame*0.15)*3;if(dino.grounded){ctx.fillStyle='#16a34a';ctx.fillRect(dino.x+5,dino.y+dino.h,6,8+lo);ctx.fillRect(dino.x+dino.w-11,dino.y+dino.h,6,8-lo);}ctx.fillStyle='#16a34a';ctx.shadowColor='#16a34a';ctx.beginPath();ctx.moveTo(dino.x,dino.y+15);ctx.lineTo(dino.x-10,dino.y+10);ctx.lineTo(dino.x-8,dino.y+18);ctx.closePath();ctx.fill();}
+    function loopFn(){update();draw();loop=requestAnimationFrame(loopFn);}
+    function start(){if(run)return;ov.style.display='none';dino.y=GY-dino.h;dino.grounded=true;dino.vy=0;obs=[];score=0;frame=0;speed=6;run=true;loopFn();}
+    
+    // Keyboard Controls
+    document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!run){start();return;}jump();}});
+    
+    // Touch Controls
+    c.addEventListener('touchstart',e=>{
+      e.preventDefault();
+      if(!run)start();
+      else jump();
+    }, {passive:false});
+    
+    c.addEventListener('click',()=>{if(!run)start();else jump();});
+    rb.addEventListener('click',start);init();draw();
+  </script>
+</body>
+</html>
